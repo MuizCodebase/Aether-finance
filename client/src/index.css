@@ -1,0 +1,211 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+  Aether has a hue. The paper is a blue-slate (not neutral black), the ink is
+  bone (not pure white), and there is one accent — a eucalyptus green that is
+  deliberately desaturated so it reads as money, not as a trading screen.
+  Gains use the accent; losses use a warm clay, never a second bright hue.
+*/
+:root {
+  --paper: 220 14% 8%;
+  --paper-2: 220 13% 11%;
+  --paper-3: 220 12% 14%;
+  --ink: 40 18% 93%;
+  --ink-2: 220 10% 78%;
+  --muted: 220 8% 58%;
+  --rule: 220 11% 19%;
+  --rule-soft: 220 11% 15%;
+  --accent: 158 30% 62%;
+  --accent-deep: 158 26% 44%;
+  --loss: 18 52% 64%;
+  --highlight: 38 46% 72%;
+}
+
+body {
+  @apply bg-paper text-ink font-sans antialiased;
+  font-feature-settings: "ss01", "cv01";
+}
+
+/* Figures line up everywhere. Money is read in columns, so columns must agree. */
+.tnum {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+@layer components {
+  /* A surface is a plane, not a floating pane. One hairline, no blur. */
+  .card {
+    @apply rounded-[14px] border border-rule bg-paper-2;
+  }
+
+  /* The ledger variant: a slightly darker plane for lists and tables. */
+  .plane {
+    @apply rounded-[14px] border border-rule-soft bg-paper-2/60;
+  }
+
+  .input {
+    @apply w-full rounded-[10px] border border-rule bg-paper px-3.5 py-2.5 text-[15px] text-ink
+           placeholder-muted outline-none transition-colors
+           focus:border-accent/50 focus:ring-1 focus:ring-accent/20;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-[10px] px-4 py-2.5 text-[15px]
+           font-medium transition-all duration-200 active:translate-y-px disabled:opacity-45;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-[10px] px-4 py-2.5 text-[15px]
+           font-medium transition-all duration-200 active:translate-y-px disabled:opacity-45
+           bg-accent text-paper shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]
+           hover:bg-accent/90;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-[10px] px-4 py-2.5 text-[15px]
+           font-medium transition-all duration-200 active:translate-y-px disabled:opacity-45
+           border border-rule text-ink-2 hover:border-rule hover:bg-paper-3 hover:text-ink;
+  }
+
+  /* A quiet link-like control used for row actions. */
+  .action {
+    @apply text-[13px] text-muted transition-colors hover:text-ink;
+  }
+
+  /* Native number spinners are a browser default, not a design decision. */
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type="number"] {
+    -moz-appearance: textfield;
+  }
+
+  /* The native date picker icon is invisible on a dark ground by default. */
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(0.75);
+    cursor: pointer;
+  }
+}
+
+/* One page-entrance, on the content only, and short enough to feel like a settle. */
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-settle {
+  animation: settle 0.4s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+/* A modal arrives on a slightly heavier spring than the page does: it is a
+   surface landing, not a paragraph fading in. */
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-modal {
+  animation: modal-in 0.34s cubic-bezier(0.16, 0.84, 0.44, 1) both;
+}
+
+/* The scrim fades behind the sheet, so opening a form feels like a dim, not a cut. */
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-backdrop {
+  animation: backdrop-in 0.22s ease-out both;
+}
+
+/* A toast is the one element allowed to overshoot; the pop confirms the action. */
+@keyframes toast-in {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.94);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.015);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-toast {
+  animation: toast-in 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Staggered reveal. Each item sets --i; the delay is derived from it, so the
+   list reads top-to-bottom instead of appearing all at once. */
+.reveal {
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.45s cubic-bezier(0.22, 0.61, 0.36, 1),
+    transform 0.45s cubic-bezier(0.22, 0.61, 0.36, 1);
+  transition-delay: calc(var(--i, 0) * 45ms);
+}
+
+.reveal-in {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* A figure that is still arriving gets a faint mask sweep, so the eye knows the
+   number is settling rather than already final. */
+@keyframes figure-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+.animate-figure {
+  animation: figure-arrive 0.6s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+/* Honour the system setting: no motion, no fade, no delay. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-settle,
+  .animate-modal,
+  .animate-backdrop,
+  .animate-toast,
+  .animate-figure {
+    animation: none;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

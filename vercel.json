@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "web": {
+      "root": "client",
+      "framework": "vite"
+    },
+    "api": {
+      "root": "server",
+      "framework": "express",
+      "entrypoint": "index.js"
+    }
+  }
+}
