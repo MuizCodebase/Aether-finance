@@ -22,8 +22,25 @@ function configureDns() {
   }
 }
 
-// Connect once when the server starts. Mongoose keeps the connection open for us.
-async function connectToDatabase() {
+// Connect once when the server starts. Mongoose keeps the connection open for us,
+// but on a serverless platform this module can be imported by more than one code
+// path, so the in-flight promise is memoized: repeated calls reuse one connection
+// instead of opening several.
+let connection = null;
+
+function connectToDatabase() {
+  if (connection) return connection;
+
+  connection = openConnection().catch((error) => {
+    // Allow a later attempt rather than caching a permanent failure.
+    connection = null;
+    throw error;
+  });
+
+  return connection;
+}
+
+async function openConnection() {
   configureDns();
 
   try {

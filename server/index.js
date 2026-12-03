@@ -1,4 +1,4 @@
-// Vercel may look for index.js instead of server.js as the Express entrypoint,
-// so this re-exports the same handler. Keeping both names costs one line and
-// removes the guesswork.
-module.exports = require("./server");
+// Vercel's Express runtime looks for a file that imports express and exports the
+// application. ./app is exactly that module, so this file exists to guarantee the
+// expected filename is present at the service root.
+module.exports = require("./app");

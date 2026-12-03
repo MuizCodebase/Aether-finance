@@ -1,6 +1,7 @@
 const express = require("express");
 const cors = require("cors");
 
+const connectToDatabase = require("./config/db");
 const authRoutes = require("./routes/authRoutes");
 const transactionRoutes = require("./routes/transactionRoutes");
 const holdingRoutes = require("./routes/holdingRoutes");
@@ -8,25 +9,40 @@ const dashboardRoutes = require("./routes/dashboardRoutes");
 
 // The app is built separately from the listener so the same code can run two
 // ways: as a normal Node server locally, or as a serverless function on Vercel.
+// Vercel's Express runtime looks for a file that imports express and exports the
+// app, which is exactly what this module is.
 const app = express();
 
-// Behind a proxy (Vercel), trust the forwarded protocol/host so redirects and
-// secure cookies behave. Harmless locally.
+// Behind a proxy (Vercel), trust the forwarded protocol/host.
 app.set("trust proxy", 1);
 
 // Allow the React dev server to call us, and let us read JSON bodies.
 app.use(cors());
 app.use(express.json());
 
-// A tiny health check so you can confirm the server is awake. Mounted both
-// with and without the /api prefix because Vercel's Services mode strips it.
+// A tiny health check so you can confirm the server is awake. Declared before the
+// database middleware so it answers even when the database is unreachable.
 app.get(["/api/health", "/health"], (req, res) => {
   res.json({ status: "ok", app: "Aether Finance" });
 });
 
-// Vercel's Services mode routes this app under /api and forwards the path with
-// the prefix removed, while local dev sends /api/... intact. Rather than guess,
-// mount every router at both spellings - Express picks whichever matched.
+// Connect once per instance and reuse it. On a serverless platform the module
+// stays warm between requests, so this avoids reconnecting on every call.
+let databaseReady = null;
+app.use((req, res, next) => {
+  if (!databaseReady) {
+    databaseReady = connectToDatabase().catch((error) => {
+      // Reset so the next request retries instead of reusing a failed connect.
+      databaseReady = null;
+      throw error;
+    });
+  }
+  databaseReady.then(() => next()).catch(next);
+});
+
+// Vercel's Services mode can forward the path with the /api prefix removed,
+// while local dev sends /api/... intact. Rather than guess, mount every router
+// at both spellings and let Express pick whichever matched.
 const routers = {
   auth: authRoutes,
   transactions: transactionRoutes,

@@ -2,26 +2,8 @@ const app = require("./app");
 const connectToDatabase = require("./config/db");
 const env = require("./config/env");
 
-// Vercel's Services mode runs this app as a serverless function, so the file has
-// to export a handler instead of listening on a port. Locally we still want a
-// real server, which is why the listen block below only runs when this file is
-// executed directly (node server.js) rather than imported.
-
-let ready = null;
-
-async function handler(req, res) {
-  if (!ready) {
-    ready = connectToDatabase().catch((error) => {
-      // Reset so the next request retries instead of caching a failed connect.
-      ready = null;
-      throw error;
-    });
-  }
-
-  await ready;
-  return app(req, res);
-}
-
+// Local entry point: connect to MongoDB, then listen on a port.
+// On Vercel the platform imports ./app directly, so nothing here runs there.
 async function startServer() {
   await connectToDatabase();
 
@@ -41,8 +23,4 @@ async function startServer() {
   });
 }
 
-if (require.main === module) {
-  startServer();
-}
-
-module.exports = handler;
+startServer();
