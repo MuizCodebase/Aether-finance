@@ -17,21 +17,21 @@ export function AuthLayout({ statement, support, children, footer }) {
           <p className="mt-5 text-[15px] leading-relaxed text-muted">{support}</p>
         </div>
 
-        {/* A quiet sample of the real thing: a ledger row, set as evidence. */}
+        {/* The shape of the ledger, with every figure withheld. A signed-out
+            visitor should see what the app does, never a number they could
+            mistake for a real balance. */}
         <div className="max-w-[420px]">
           <div className="flex items-baseline justify-between border-t border-rule-soft py-3 text-[13px]">
             <span className="text-muted">Cash</span>
-            <span className="tnum text-ink-2">$24,158</span>
+            <span className="text-ink-2 tracking-[0.15em]">•••••</span>
           </div>
           <div className="flex items-baseline justify-between border-t border-rule-soft py-3 text-[13px]">
             <span className="text-muted">Crypto</span>
-            <span className="tnum text-ink-2">$32,039</span>
+            <span className="text-ink-2 tracking-[0.15em]">•••••</span>
           </div>
           <div className="flex items-baseline justify-between border-t border-rule py-3">
             <span className="text-[13px] text-ink">Net worth</span>
-            <span className="tnum font-display text-[15px] font-medium tracking-display">
-              $56,197
-            </span>
+            <span className="text-ink-2 tracking-[0.15em]">•••••</span>
           </div>
         </div>
       </aside>
