@@ -1,9 +1,16 @@
 import axios from "axios";
 
-// Locally, the Vite proxy forwards /api to Express, so a relative path is right.
-// On Vercel the API lives at /api too, so the default works there as well.
-// Set VITE_API_URL only if you host the API on a different domain.
-const api = axios.create({ baseURL: import.meta.env.VITE_API_URL || "/api" });
+// The frontend and API deploy as two separate Vercel projects, so the browser
+// must call the API's own domain. Set VITE_API_URL at build time to that domain
+// (for example https://aether-finance-ez4c.vercel.app). Locally it stays unset
+// and the Vite proxy forwards /api to Express, so no configuration is needed.
+const apiOrigin = import.meta.env.VITE_API_URL?.replace(/\/$/, "") || "";
+
+const api = axios.create({
+  baseURL: `${apiOrigin}/api`,
+  // Sending the token in a header is enough; cookies are not used by this app.
+  withCredentials: false,
+});
 
 // Attach the saved token to every request automatically.
 api.interceptors.request.use((config) => {
