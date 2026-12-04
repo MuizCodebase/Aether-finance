@@ -1,4 +1,5 @@
-require("dotenv").config();
+const path = require("path");
+require("dotenv").config({ path: path.join(__dirname, "..", ".env") });
 
 // All environment values live here so the rest of the app never touches process.env directly.
 module.exports = {
