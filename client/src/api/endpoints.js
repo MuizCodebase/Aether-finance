@@ -4,6 +4,10 @@ import api from "./client";
 export const registerUser = (data) => api.post("/auth/register", data).then((res) => res.data);
 export const loginUser = (data) => api.post("/auth/login", data).then((res) => res.data);
 export const getCurrentUser = () => api.get("/auth/me").then((res) => res.data);
+export const verifyEmailToken = (token) =>
+  api.post("/auth/verify-email", { token }).then((res) => res.data);
+export const resendVerification = (email) =>
+  api.post("/auth/resend-verification", { email }).then((res) => res.data);
 
 export const getTransactions = (month) =>
   api.get("/transactions", { params: { month } }).then((res) => res.data);

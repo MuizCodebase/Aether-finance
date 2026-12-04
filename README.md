@@ -58,9 +58,17 @@ Create `server/.env` before starting the API:
 PORT=5000
 MONGO_URI=mongodb+srv://<user>:<password>@<cluster>/aether-finance
 JWT_SECRET=replace-with-a-long-random-string
+
+# Email verification. Without a key the link is printed to the server console.
+RESEND_API_KEY=
+EMAIL_FROM=Aether Finance <onboarding@resend.dev>
+CLIENT_URL=http://localhost:5173
 ```
 
 `MONGO_URI` can point at a local MongoDB or a free MongoDB Atlas cluster.
+
+`CLIENT_URL` is the base of the verification link, so it must be your public
+site (for example `https://your-app.vercel.app`) in production.
 
 ## Demo data
 

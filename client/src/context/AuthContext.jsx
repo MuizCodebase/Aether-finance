@@ -1,5 +1,10 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import { loginUser, registerUser, getCurrentUser } from "../api/endpoints";
+import {
+  loginUser,
+  registerUser,
+  getCurrentUser,
+  resendVerification as resendVerificationRequest,
+} from "../api/endpoints";
 
 // One context holds the logged-in user for the whole app.
 const AuthContext = createContext(null);
@@ -26,12 +31,19 @@ export function AuthProvider({ children }) {
     const data = await loginUser({ email, password });
     localStorage.setItem("aether-token", data.token);
     setUser(data.user);
+    return data.user;
   }
 
+  // Registering no longer signs you in: there is no token until the email is
+  // confirmed, so this only reports whether the email actually went out.
   async function register(name, email, password) {
-    const data = await registerUser({ name, email, password });
-    localStorage.setItem("aether-token", data.token);
-    setUser(data.user);
+    return registerUser({ name, email, password });
+  }
+
+  // Called after a successful verification so the banner clears immediately
+  // without needing a full page reload.
+  function markVerified() {
+    setUser((current) => (current ? { ...current, emailVerified: true } : current));
   }
 
   function logout() {
@@ -39,8 +51,21 @@ export function AuthProvider({ children }) {
     setUser(null);
   }
 
+  const resendVerification = (email) =>
+    resendVerificationRequest(email || user?.email);
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        loading,
+        login,
+        register,
+        logout,
+        markVerified,
+        resendVerification,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

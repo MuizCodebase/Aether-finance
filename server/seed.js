@@ -17,6 +17,8 @@ async function seed() {
     name: "Demo User",
     email,
     password: await bcrypt.hash("demo1234", 10),
+    // The demo account skips the verification banner: it is not a real inbox.
+    emailVerified: true,
   });
 
   await Transaction.deleteMany({ user: user._id });
