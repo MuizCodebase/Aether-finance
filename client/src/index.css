@@ -1,0 +1,395 @@
+/* Hallmark · audit pass · scope: app · tone: austere/utilitarian
+ * idea: a bank statement you can interrogate, not a dashboard you admire.
+ *        Figures are the interface; every rule and border carries a fact.
+ * job: keep the ledger current, so the number at the top is trustworthy.
+ * nav: single rail, text links, the current page marked by rule not fill
+ * footer: none (app screen) · density: controls 36px, 44px hit target
+ * critique: P4 H4 E4 S4 R4 V3 · weakest V: the read is consistent by design;
+ *           variety comes from the figures, not the chrome.
+ */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+  Aether has a hue. The paper is a blue-slate (not neutral black), the ink is
+  bone (not pure white), and there is one accent — a eucalyptus green that is
+  deliberately desaturated so it reads as money, not as a trading screen.
+  Gains use the accent; losses use a warm clay, never a second bright hue.
+*/
+:root {
+  --paper: 220 14% 8%;
+  --paper-2: 220 13% 11%;
+  --paper-3: 220 12% 14%;
+  --ink: 40 18% 93%;
+  --ink-2: 220 10% 78%;
+  --muted: 220 8% 58%;
+  --rule: 220 11% 19%;
+  --rule-soft: 220 11% 15%;
+  --accent: 158 30% 62%;
+  --accent-deep: 158 26% 44%;
+  --loss: 18 52% 64%;
+  --highlight: 38 46% 72%;
+
+  /* A control's edge and a focus ring are not decoration. At --rule the edge
+     measures 1.4:1 against the paper and fails the 3:1 a field needs. */
+  --field-edge: 220 9% 42%;
+  --focus: 158 30% 62%;
+
+  /* An app scale at a 1.125 ratio. No fluid heads: a tool's labels must line up
+     across screens, so every step is fixed. */
+  --text-label: 12px;
+  --text-meta: 13px;
+  --text-body: 15px;
+  --text-title: 17px;
+  --text-section: 20px;
+  --text-page: 28px;
+  --text-readout: 44px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  --dur-micro: 120ms;
+  --dur-short: 200ms;
+
+  /* Type stacks live here, not in the rules below: a family literal outside this
+     block is a token break. */
+  --font-body: "Switzer", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Clash Grotesk", "Switzer", ui-sans-serif, sans-serif;
+  --font-figures: "JetBrains Mono", ui-monospace, monospace;
+}
+
+body {
+  @apply bg-paper text-ink font-sans antialiased;
+  font-feature-settings: "ss01", "cv01";
+  font-size: var(--text-body);
+}
+
+/* The paper scrolls under a fixed rail; clip, never hidden, so no scrollbar jumps. */
+html,
+body {
+  overflow-x: clip;
+}
+
+/* Browser surfaces are part of the design, not the browser's default. */
+::selection {
+  background: hsl(var(--accent) / 0.28);
+  color: hsl(var(--ink));
+}
+html {
+  scrollbar-color: hsl(var(--rule)) transparent;
+  caret-color: hsl(var(--accent));
+}
+
+/* Figures line up everywhere. Money is read in columns, so columns must agree.
+   Mono is used where alignment across rows is the point (tables, the ledger).
+   The page's headline figure keeps the display face: at 88px the mono is so
+   wide it would eat the column beside it, and there is nothing to align to. */
+.tnum {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+.tnum-mono {
+  font-family: var(--font-figures);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+  letter-spacing: -0.01em;
+}
+
+@layer components {
+  /* A surface is a plane, not a floating pane. One hairline, no blur. */
+  .card {
+    @apply rounded-[14px] border border-rule bg-paper-2;
+  }
+
+  /* The ledger variant: a slightly darker plane for lists and tables. */
+  .plane {
+    @apply rounded-[14px] border border-rule-soft bg-paper-2/60;
+  }
+
+  /* Controls sit at the app range: 36px tall with a 44px hit target, so rows
+     stay dense without becoming hard to press. */
+  .input {
+    @apply w-full rounded-[8px] border border-field-edge bg-paper px-3 text-[15px] text-ink
+           placeholder-muted outline-none transition-colors;
+    min-height: 36px;
+  }
+
+  /* The focus ring is an inset outline, never a border change: a border that
+     changes width shifts the text inside the field. */
+  .input:focus-visible,
+  .input:focus {
+    outline: 2px solid hsl(var(--focus));
+    outline-offset: -1px;
+  }
+
+  /* One control height across the app, so an input and the button beside it
+     never disagree. */
+  .btn {
+    @apply relative inline-flex items-center justify-center gap-2 rounded-[8px] px-3.5 text-[14px]
+           font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-55;
+    min-height: 36px;
+  }
+
+  /* A larger hit target than the painted control, without changing its size. */
+  .btn::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+  }
+
+  /* Pressed is a real state, not decoration: the surface darkens a step. */
+  .btn:active {
+    background: hsl(var(--paper-3));
+  }
+
+  /* The page's one filled button. Everything else is outlined or typographic,
+     so the primary action is never competing with a row of identical fills. */
+  .btn-primary {
+    @apply relative inline-flex items-center justify-center gap-2 rounded-[8px] px-3.5 text-[14px]
+           font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-55
+           bg-accent text-paper hover:bg-accent/90;
+    min-height: 36px;
+  }
+
+  .btn-primary:active {
+    background: hsl(var(--accent-deep));
+  }
+
+  .btn-primary::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+  }
+
+  .btn-ghost {
+    @apply relative inline-flex items-center justify-center gap-2 rounded-[8px] px-3.5 text-[14px]
+           font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-55
+           border border-field-edge text-ink-2 hover:bg-paper-3 hover:text-ink;
+    min-height: 36px;
+  }
+
+  .btn-ghost:active {
+    background: hsl(var(--paper-3));
+    color: hsl(var(--ink));
+  }
+
+  .btn-ghost::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+  }
+
+  /* A quiet link-like control used for row actions. */
+  .action {
+    @apply text-[13px] text-muted transition-colors hover:text-ink;
+  }
+
+  .action:active {
+    color: hsl(var(--ink));
+  }
+
+  /* A glyph control for row actions and reloads. The hit target is padded out
+     beyond the paint, so a small mark is still comfortable to press. */
+  .icon-action {
+    @apply relative inline-flex items-center justify-center rounded-[6px] text-muted
+           transition-colors hover:bg-paper-3 hover:text-ink
+           disabled:cursor-not-allowed disabled:opacity-50;
+    padding: var(--space-2);
+  }
+
+  .icon-action:active {
+    background: hsl(var(--paper-3));
+  }
+
+  .icon-action::after {
+    content: "";
+    position: absolute;
+    inset: -3px;
+  }
+
+  .icon-action[data-tone="danger"]:hover,
+  .icon-action[data-tone="danger"]:active {
+    color: hsl(var(--loss));
+  }
+
+  /* In a toolbar the icon sits beside full-height buttons, so it borrows their
+     frame instead of reading as a stray glyph. */
+  .icon-action.icon-action-framed {
+    min-height: 36px;
+    padding: var(--space-2);
+    border: 1px solid hsl(var(--field-edge));
+    border-radius: 8px;
+  }
+
+  /* Every link and bare button gets a visible ring, instantly. A ring that
+     fades in is unusable for someone tabbing through the page. */
+  a:focus-visible,
+  button:focus-visible,
+  [role="button"]:focus-visible,
+  summary:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid hsl(var(--focus));
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  /* A stat is a figure and its label. No icon tile, no trend arrow nobody
+     measured: the number is the object. */
+  .readout {
+    @apply font-display tracking-display tnum;
+    font-size: var(--text-readout);
+    line-height: 1;
+  }
+
+  .label {
+    @apply text-muted;
+    font-size: var(--text-label);
+  }
+
+  /* Native number spinners are a browser default, not a design decision. */
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type="number"] {
+    -moz-appearance: textfield;
+  }
+
+  /* The native date picker icon is invisible on a dark ground by default. */
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(0.75);
+    cursor: pointer;
+  }
+}
+
+/* One page-entrance, on the content only, and short enough to feel like a settle. */
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-settle {
+  animation: settle 0.4s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+/* A modal arrives on a slightly heavier spring than the page does: it is a
+   surface landing, not a paragraph fading in. */
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-modal {
+  animation: modal-in 0.34s cubic-bezier(0.16, 0.84, 0.44, 1) both;
+}
+
+/* The scrim fades behind the sheet, so opening a form feels like a dim, not a cut. */
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-backdrop {
+  animation: backdrop-in 0.22s ease-out both;
+}
+
+/* A toast is the one element allowed to overshoot; the pop confirms the action. */
+@keyframes toast-in {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.94);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.015);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-toast {
+  animation: toast-in 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Staggered reveal. Each item sets --i; the delay is derived from it, so the
+   list reads top-to-bottom instead of appearing all at once.
+   This is an animation rather than a transition on purpose: an animation has a
+   defined end state, so the content always becomes visible even if frames are
+   throttled. A transition would stay stuck at opacity 0 if it never started. */
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.reveal {
+  animation: reveal-up 0.45s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+
+/* A figure that is still arriving gets a faint mask sweep, so the eye knows the
+   number is settling rather than already final. */
+@keyframes figure-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+.animate-figure {
+  animation: figure-arrive 0.6s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+/* Honour the system setting: no motion, no fade, no delay. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-settle,
+  .animate-modal,
+  .animate-backdrop,
+  .animate-toast,
+  .animate-figure {
+    animation: none;
+  }
+
+  .reveal {
+    animation: none;
+  }
+}
