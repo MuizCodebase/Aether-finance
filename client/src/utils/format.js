@@ -1,12 +1,18 @@
+import { getActiveCurrency } from "./currency";
+
 // Money is read in columns, so every figure in the app is tabular.
 // Big numbers drop cents; small ones keep them. Both are deliberate.
-export function formatCurrency(value, { cents = null } = {}) {
-  const amount = Number(value) || 0;
+// The figure arrives in USD (what is stored) and leaves in the chosen currency.
+// `raw` skips the conversion for a value already in the display currency (a chart
+// series scaled once), so it is never multiplied twice.
+export function formatCurrency(value, { cents = null, raw = false } = {}) {
+  const { code, rate } = getActiveCurrency();
+  const amount = raw ? Number(value) || 0 : (Number(value) || 0) * rate;
   const showCents = cents === null ? Math.abs(amount) < 1000 && amount % 1 !== 0 : cents;
 
   return new Intl.NumberFormat("en-US", {
     style: "currency",
-    currency: "USD",
+    currency: code,
     minimumFractionDigits: showCents ? 2 : 0,
     maximumFractionDigits: showCents ? 2 : 0,
   }).format(amount);
@@ -15,13 +21,21 @@ export function formatCurrency(value, { cents = null } = {}) {
 // The huge net-worth figure is split so the cents (and the currency mark) can be
 // set smaller than the dollars — a typographic detail, not a second component.
 export function splitCurrency(value) {
-  const amount = Number(value) || 0;
+  const { code, rate } = getActiveCurrency();
+  const amount = (Number(value) || 0) * rate;
   const [whole, fraction] = Math.abs(amount).toFixed(2).split(".");
+
+  // Group the digits by hand and take the symbol from Intl, so the split layout
+  // keeps working in a currency whose mark is not a lone "$".
   const grouped = new Intl.NumberFormat("en-US").format(Number(whole));
+  const symbol =
+    new Intl.NumberFormat("en-US", { style: "currency", currency: code })
+      .formatToParts(0)
+      .find((part) => part.type === "currency")?.value || "";
 
   return {
     sign: amount < 0 ? "−" : "",
-    whole: `$${grouped}`,
+    whole: `${symbol}${grouped}`,
     fraction,
   };
 }

@@ -12,10 +12,10 @@ module.exports = {
   jwtSecret: process.env.JWT_SECRET || "",
   jwtExpiresIn: "7d",
 
-  // Email verification. With no RESEND_API_KEY the server logs the link instead
+  // Email verification. With no BREVO_API_KEY the server logs the link instead
   // of sending it, so local development needs no mail account.
-  resendApiKey: process.env.RESEND_API_KEY || "",
-  emailFrom: process.env.EMAIL_FROM || "Aether Finance <onboarding@resend.dev>",
+  brevoApiKey: process.env.BREVO_API_KEY || "",
+  emailFrom: process.env.EMAIL_FROM || "Aether Finance <hello@aetherfinance.app>",
   // Where the verification link points. Must be the public site in production.
   clientUrl: process.env.CLIENT_URL || "http://localhost:5173",
   verifyTokenTtlMs: 24 * 60 * 60 * 1000, // links stay valid for 24 hours

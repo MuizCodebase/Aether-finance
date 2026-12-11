@@ -7,6 +7,8 @@ import {
   deleteBudget,
 } from "../api/endpoints";
 import { currentMonth, formatCurrency, monthLabel } from "../utils/format";
+import { useCurrency } from "../context/CurrencyContext";
+import { toDisplayValue, toStored } from "../utils/currency";
 import { useResource } from "../utils/useResource";
 import { useToast } from "../context/ToastContext";
 import Modal from "../components/Modal";
@@ -36,6 +38,7 @@ function shiftMonth(value, delta) {
 }
 
 export default function BudgetsPage() {
+  useCurrency(); // re-render every figure when the display currency changes
   const [month, setMonth] = useState(currentMonth());
   const [editing, setEditing] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -218,16 +221,17 @@ export default function BudgetsPage() {
 }
 
 function BudgetForm({ initialValue, categories, onSave, onCancel, busy }) {
+  const { symbol } = useCurrency();
   const [category, setCategory] = useState(initialValue?.category || categories[0] || "");
   const [limit, setLimit] = useState(
-    initialValue?.limit !== undefined ? String(initialValue.limit) : ""
+    initialValue?.limit !== undefined ? String(toDisplayValue(initialValue.limit)) : ""
   );
 
   const isEdit = Boolean(initialValue?._id);
 
   function handleSubmit(event) {
     event.preventDefault();
-    onSave({ category, limit });
+    onSave({ category, limit: toStored(limit) });
   }
 
   return (
@@ -255,7 +259,7 @@ function BudgetForm({ initialValue, categories, onSave, onCancel, busy }) {
         <span className="mb-1.5 block text-[13px] text-muted">Monthly limit</span>
         <div className="relative">
           <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[15px] text-muted">
-            $
+            {symbol}
           </span>
           <input
             className="input tnum pl-7 text-[17px]"

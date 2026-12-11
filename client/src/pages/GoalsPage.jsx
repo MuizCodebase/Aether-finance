@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Plus, Target, Pencil, RefreshCw, Trash2 } from "lucide-react";
 import { getGoals, createGoal, updateGoal, deleteGoal } from "../api/endpoints";
 import { formatCurrency, formatFullDate } from "../utils/format";
+import { useCurrency } from "../context/CurrencyContext";
+import { toDisplayValue, toStored } from "../utils/currency";
 import { useResource } from "../utils/useResource";
 import { useToast } from "../context/ToastContext";
 import Modal from "../components/Modal";
@@ -11,6 +13,7 @@ import IconButton from "../components/IconButton";
 import ProgressBar from "../components/ProgressBar";
 
 export default function GoalsPage() {
+  useCurrency(); // re-render every figure when the display currency changes
   const [editing, setEditing] = useState(null);
   const [busy, setBusy] = useState(false);
   const { showToast } = useToast();
@@ -166,14 +169,15 @@ export default function GoalsPage() {
 }
 
 function GoalForm({ initialValue, onSave, onCancel, busy }) {
+  const { symbol } = useCurrency();
   const isEdit = Boolean(initialValue?._id);
 
   const [name, setName] = useState(initialValue?.name || "");
   const [target, setTarget] = useState(
-    initialValue?.target !== undefined ? String(initialValue.target) : ""
+    initialValue?.target !== undefined ? String(toDisplayValue(initialValue.target)) : ""
   );
   const [saved, setSaved] = useState(
-    initialValue?.saved !== undefined ? String(initialValue.saved) : ""
+    initialValue?.saved !== undefined ? String(toDisplayValue(initialValue.saved)) : ""
   );
   const [targetDate, setTargetDate] = useState(
     initialValue?.targetDate ? new Date(initialValue.targetDate).toISOString().slice(0, 10) : ""
@@ -183,8 +187,8 @@ function GoalForm({ initialValue, onSave, onCancel, busy }) {
     event.preventDefault();
     onSave({
       name,
-      target: Number(target),
-      saved: Number(saved) || 0,
+      target: toStored(target),
+      saved: toStored(saved),
       targetDate: targetDate || null,
     });
   }
@@ -205,7 +209,7 @@ function GoalForm({ initialValue, onSave, onCancel, busy }) {
 
       <div className="grid grid-cols-2 gap-3">
         <label className="block">
-          <span className="mb-1.5 block text-[13px] text-muted">Target</span>
+          <span className="mb-1.5 block text-[13px] text-muted">Target ({symbol})</span>
           <input
             className="input tnum"
             type="number"
@@ -219,7 +223,7 @@ function GoalForm({ initialValue, onSave, onCancel, busy }) {
         </label>
 
         <label className="block">
-          <span className="mb-1.5 block text-[13px] text-muted">Set aside</span>
+          <span className="mb-1.5 block text-[13px] text-muted">Set aside ({symbol})</span>
           <input
             className="input tnum"
             type="number"

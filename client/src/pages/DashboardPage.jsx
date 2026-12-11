@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { ArrowUpRight, ArrowDownRight } from "lucide-react";
 import { getDashboard } from "../api/endpoints";
 import { formatCurrency, formatDate, formatFullDate, splitCurrency } from "../utils/format";
+import { useCurrency } from "../context/CurrencyContext";
 import { useCountUp } from "../utils/useCountUp";
 import { useResource } from "../utils/useResource";
 import AllocationChart from "../components/AllocationChart";
@@ -12,6 +13,8 @@ import LoadError from "../components/LoadError";
 import ProgressBar from "../components/ProgressBar";
 
 export default function DashboardPage() {
+  // Subscribe to the display currency so a change re-renders every figure below.
+  useCurrency();
   // Same four states as every other screen, so "still loading" and "the request
   // failed" can never look alike.
   const { data: summary, state, error, reload } = useResource(getDashboard);

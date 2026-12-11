@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react";
 import { getAvailableCoins } from "../api/endpoints";
+import { useCurrency } from "../context/CurrencyContext";
+import { toDisplayValue, toStored } from "../utils/currency";
 
 export default function HoldingForm({ initialValue, availableCoins, onSave, onCancel, busy }) {
+  const { symbol } = useCurrency();
   const emptyForm = { coinId: "", symbol: "", name: "", amount: "", buyPrice: "" };
   const [form, setForm] = useState(emptyForm);
 
@@ -11,8 +14,9 @@ export default function HoldingForm({ initialValue, availableCoins, onSave, onCa
         coinId: initialValue.coinId,
         symbol: initialValue.symbol,
         name: initialValue.name,
+        // Coin amount is not money; only the buy price converts.
         amount: String(initialValue.amount),
-        buyPrice: initialValue.buyPrice ? String(initialValue.buyPrice) : "",
+        buyPrice: initialValue.buyPrice ? String(toDisplayValue(initialValue.buyPrice)) : "",
       });
     } else {
       setForm(emptyForm);
@@ -40,7 +44,8 @@ export default function HoldingForm({ initialValue, availableCoins, onSave, onCa
     onSave({
       ...form,
       amount: Number(form.amount),
-      buyPrice: form.buyPrice === "" ? null : Number(form.buyPrice),
+      // The buy price is money, so store it back as US dollars.
+      buyPrice: form.buyPrice === "" ? null : toStored(form.buyPrice),
     });
   }
 
@@ -86,7 +91,7 @@ export default function HoldingForm({ initialValue, availableCoins, onSave, onCa
         </label>
 
         <label className="block">
-          <span className="mb-1.5 block text-[13px] text-muted">Buy price</span>
+          <span className="mb-1.5 block text-[13px] text-muted">Buy price ({symbol})</span>
           <input
             className="input tnum"
             type="number"

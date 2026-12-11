@@ -7,6 +7,7 @@ import {
   deleteTransaction,
 } from "../api/endpoints";
 import { currentMonth, formatCurrency, monthLabel } from "../utils/format";
+import { useCurrency } from "../context/CurrencyContext";
 import { useCountUp } from "../utils/useCountUp";
 import { useResource } from "../utils/useResource";
 import { downloadCsv, readTransactionsCsv, transactionsToCsv } from "../utils/csv";
@@ -26,6 +27,7 @@ function shiftMonth(value, delta) {
 }
 
 export default function ExpensesPage() {
+  useCurrency(); // re-render every figure when the display currency changes
   const [month, setMonth] = useState(currentMonth());
   const [editing, setEditing] = useState(null);
   const [busy, setBusy] = useState(false);

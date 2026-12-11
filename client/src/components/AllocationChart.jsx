@@ -1,11 +1,13 @@
 import { PieChart, Pie, Cell, ResponsiveContainer } from "recharts";
 import { formatCurrency } from "../utils/format";
+import { useCurrency } from "../context/CurrencyContext";
 import { getSliceColor } from "../utils/chartColors";
 import { prefersReducedMotion } from "../utils/prefersReducedMotion";
 
 // Allocation as a ring plus a real legend. The legend carries the numbers, so the
 // chart does not need a tooltip to be readable — and each row can be scanned.
 export default function AllocationChart({ data }) {
+  useCurrency(); // figures below re-render when the display currency changes
   const total = data.reduce((sum, slice) => sum + slice.value, 0);
   const hasData = total > 0;
   const reduceMotion = prefersReducedMotion();

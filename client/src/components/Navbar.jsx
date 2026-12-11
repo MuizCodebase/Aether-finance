@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { CircleUserRound, LogOut } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { useCurrency } from "../context/CurrencyContext";
+import CurrencyPicker from "./CurrencyPicker";
 
 // Five destinations is the most a slim rail can hold without crowding, so the
 // labels are short and the two planning pages sit next to each other.
@@ -15,6 +17,8 @@ const links = [
 
 export default function Navbar() {
   const { user, logout } = useAuth();
+  const { code } = useCurrency();
+  const [picking, setPicking] = useState(false);
   const location = useLocation();
   const navRef = useRef(null);
   const [indicator, setIndicator] = useState(null);
@@ -85,6 +89,14 @@ export default function Navbar() {
         </nav>
 
         <div className="ml-auto flex items-center gap-3">
+          <button
+            onClick={() => setPicking(true)}
+            className="tnum-mono rounded-md px-2 py-1.5 text-[13px] text-muted transition-colors hover:text-ink"
+            aria-label={`Display currency: ${code}. Change it`}
+            title="Change display currency"
+          >
+            {code}
+          </button>
           <span className="flex items-center gap-2" title={user?.name}>
             <CircleUserRound size={20} className="text-muted" aria-hidden="true" />
             <span className="hidden text-[13px] text-muted md:inline">{user?.name}</span>
@@ -98,6 +110,8 @@ export default function Navbar() {
           </button>
         </div>
       </div>
+
+      <CurrencyPicker open={picking} onClose={() => setPicking(false)} />
     </header>
   );
 }

@@ -12,6 +12,7 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import { formatCurrency } from "../utils/format";
+import { useCurrency } from "../context/CurrencyContext";
 import { prefersReducedMotion } from "../utils/prefersReducedMotion";
 
 const ACCENT = "hsl(158 30% 62%)";
@@ -89,16 +90,16 @@ function ChartTooltip({ active, payload, mode }) {
   const lines =
     mode === "net"
       ? [
-          ["In", formatCurrency(row.income, { cents: false })],
-          ["Out", formatCurrency(row.expenses, { cents: false })],
-          ["Net", formatCurrency(row.net, { cents: false })],
+          ["In", formatCurrency(row.income, { cents: false, raw: true })],
+          ["Out", formatCurrency(row.expenses, { cents: false, raw: true })],
+          ["Net", formatCurrency(row.net, { cents: false, raw: true })],
         ]
       : mode === "inout"
         ? [
-            ["In", formatCurrency(row.income, { cents: false })],
-            ["Out", formatCurrency(row.expenses, { cents: false })],
+            ["In", formatCurrency(row.income, { cents: false, raw: true })],
+            ["Out", formatCurrency(row.expenses, { cents: false, raw: true })],
           ]
-        : [["Balance", formatCurrency(row.balance, { cents: false })]];
+        : [["Balance", formatCurrency(row.balance, { cents: false, raw: true })]];
 
   return (
     <div style={TOOLTIP}>
@@ -113,6 +114,7 @@ function ChartTooltip({ active, payload, mode }) {
 }
 
 export default function CashFlowChart({ data }) {
+  const { rate } = useCurrency(); // figures follow the display currency
   const [mode, setMode] = useState("net");
   const reduceMotion = prefersReducedMotion();
 
@@ -125,7 +127,14 @@ export default function CashFlowChart({ data }) {
   }
 
   // Net is the headline figure: it is the answer to "did I keep anything?".
-  const netData = data.map((row) => ({ ...row, net: row.income - row.expenses }));
+  // Values are scaled into the display currency so the bars, the axis and the
+  // tooltip all speak the same unit.
+  const scaled = data.map((row) => ({
+    month: row.month,
+    income: row.income * rate,
+    expenses: row.expenses * rate,
+  }));
+  const netData = scaled.map((row) => ({ ...row, net: row.income - row.expenses }));
 
   // The six-month average is drawn as a reference line. With a truthful zero
   // baseline, months that differ by a hundred dollars look identical; the
@@ -135,7 +144,7 @@ export default function CashFlowChart({ data }) {
 
   // Balance accumulates the net, so a persistent overspend shows as a falling line.
   let running = 0;
-  const balanceData = data.map((row) => {
+  const balanceData = scaled.map((row) => {
     running += row.income - row.expenses;
     return { ...row, balance: running };
   });

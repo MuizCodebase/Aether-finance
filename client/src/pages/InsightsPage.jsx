@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { getInsights } from "../api/endpoints";
 import { currentMonth, formatCurrency, monthLabel } from "../utils/format";
+import { useCurrency } from "../context/CurrencyContext";
 import { useResource } from "../utils/useResource";
 import ProgressBar from "../components/ProgressBar";
 import SectionHead from "../components/SectionHead";
@@ -29,6 +30,7 @@ function Delta({ percent }) {
 }
 
 export default function InsightsPage() {
+  useCurrency(); // re-render every figure when the display currency changes
   const [month, setMonth] = useState(currentMonth());
 
   // Four states, kept apart: a failed month is not a month with no spending.

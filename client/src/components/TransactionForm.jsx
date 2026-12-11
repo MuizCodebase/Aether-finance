@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { useCurrency } from "../context/CurrencyContext";
+import { toDisplayValue, toStored } from "../utils/currency";
 
 // Common categories keep the data tidy without forcing a fixed list.
 const CATEGORIES = [
@@ -23,13 +25,14 @@ const emptyForm = {
 };
 
 export default function TransactionForm({ initialValue, onSave, onCancel, busy }) {
+  const { symbol } = useCurrency();
   const [form, setForm] = useState(emptyForm);
 
   useEffect(() => {
     if (initialValue) {
       setForm({
         type: initialValue.type,
-        amount: String(initialValue.amount),
+        amount: String(toDisplayValue(initialValue.amount)),
         category: initialValue.category,
         description: initialValue.description || "",
         date: new Date(initialValue.date).toISOString().slice(0, 10),
@@ -45,7 +48,8 @@ export default function TransactionForm({ initialValue, onSave, onCancel, busy }
 
   function handleSubmit(event) {
     event.preventDefault();
-    onSave({ ...form, amount: Number(form.amount) });
+    // The field holds the display currency; the ledger stores US dollars.
+    onSave({ ...form, amount: toStored(form.amount) });
   }
 
   return (
@@ -77,7 +81,7 @@ export default function TransactionForm({ initialValue, onSave, onCancel, busy }
         <span className="mb-1.5 block text-[13px] text-muted">Amount</span>
         <div className="relative">
           <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[15px] text-muted">
-            $
+            {symbol}
           </span>
           <input
             className="input tnum pl-7 text-[17px]"

@@ -72,8 +72,8 @@ export default function RegisterPage() {
           It expires in 24 hours.
         </p>
 
-        {/* Only shown when the send failed (no API key configured, or a Resend
-            error), so the user is never left guessing why nothing arrived. */}
+        {/* Only shown when the send failed (no API key configured, or a mail
+            provider error), so the user is never left guessing why nothing arrived. */}
         {created.delivered === false && (
           <p className="mt-4 text-[13px] leading-relaxed text-highlight">
             The email could not be sent from this server. Check the server console for the

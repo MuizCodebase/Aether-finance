@@ -60,8 +60,8 @@ MONGO_URI=mongodb+srv://<user>:<password>@<cluster>/aether-finance
 JWT_SECRET=replace-with-a-long-random-string
 
 # Email verification. Without a key the link is printed to the server console.
-RESEND_API_KEY=
-EMAIL_FROM=Aether Finance <onboarding@resend.dev>
+BREVO_API_KEY=
+EMAIL_FROM=Aether Finance <hello@yourdomain.com>
 CLIENT_URL=http://localhost:5173
 ```
 

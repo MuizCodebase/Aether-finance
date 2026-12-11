@@ -64,7 +64,18 @@ for (const [name, router] of Object.entries(routers)) {
 }
 
 // One error handler catches anything thrown by controllers and sends a clean message.
+// A rejection the client caused (bad field, malformed id) is a 400, not a 500:
+// reporting "the server broke" for a typo sends people looking in the wrong place.
 app.use((error, req, res, next) => {
+  if (error.name === "ValidationError") {
+    const first = Object.values(error.errors || {})[0];
+    return res.status(400).json({ message: first?.message || "That value is not valid" });
+  }
+
+  if (error.name === "CastError") {
+    return res.status(400).json({ message: `Invalid value for ${error.path}` });
+  }
+
   console.error(error.message);
   res.status(500).json({ message: "Something went wrong on the server" });
 });

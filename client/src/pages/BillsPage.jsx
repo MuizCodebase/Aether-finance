@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Plus, CalendarClock, Pencil, RefreshCw, Trash2 } from "lucide-react";
 import { getBills, createBill, updateBill, deleteBill } from "../api/endpoints";
 import { formatCurrency, formatDate } from "../utils/format";
+import { useCurrency } from "../context/CurrencyContext";
+import { toDisplayValue, toStored } from "../utils/currency";
 import { useResource } from "../utils/useResource";
 import { useToast } from "../context/ToastContext";
 import Modal from "../components/Modal";
@@ -21,6 +23,7 @@ function dueLabel(days) {
 }
 
 export default function BillsPage() {
+  useCurrency(); // re-render every figure when the display currency changes
   const [editing, setEditing] = useState(null);
   const [busy, setBusy] = useState(false);
   const { showToast } = useToast();
@@ -166,9 +169,10 @@ export default function BillsPage() {
 }
 
 function BillForm({ initialValue, onSave, onCancel, busy }) {
+  const { symbol } = useCurrency();
   const [name, setName] = useState(initialValue?.name || "");
   const [amount, setAmount] = useState(
-    initialValue?.amount !== undefined ? String(initialValue.amount) : ""
+    initialValue?.amount !== undefined ? String(toDisplayValue(initialValue.amount)) : ""
   );
   const [category, setCategory] = useState(initialValue?.category || "Bills");
   const [dueDay, setDueDay] = useState(
@@ -179,7 +183,7 @@ function BillForm({ initialValue, onSave, onCancel, busy }) {
     event.preventDefault();
     onSave({
       name,
-      amount: Number(amount),
+      amount: toStored(amount),
       category,
       dueDay: Number(dueDay),
       active: initialValue?.active ?? true,
@@ -203,7 +207,7 @@ function BillForm({ initialValue, onSave, onCancel, busy }) {
 
       <div className="grid grid-cols-2 gap-3">
         <label className="block">
-          <span className="mb-1.5 block text-[13px] text-muted">Amount</span>
+          <span className="mb-1.5 block text-[13px] text-muted">Amount ({symbol})</span>
           <input
             className="input tnum"
             type="number"

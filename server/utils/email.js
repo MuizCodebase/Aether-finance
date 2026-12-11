@@ -1,6 +1,7 @@
 const env = require("../config/env");
 
-const RESEND_URL = "https://api.resend.com/emails";
+// Email delivery through Brevo (the transactional API, not SMTP).
+const BREVO_URL = "https://api.brevo.com/v3/smtp/email";
 
 // The email is a plain, readable card rather than a dark replica of the app:
 // some mail clients force a light background, so the text has to survive that.
@@ -24,38 +25,48 @@ function verificationHtml(link) {
   </div>`;
 }
 
+// "Aether Finance <hello@example.com>" -> { name, email }; a bare address is fine too.
+function parseSender(value) {
+  const match = /^\s*(.*?)\s*<\s*(.+?)\s*>\s*$/.exec(value || "");
+  if (match) return { name: match[1] || undefined, email: match[2] };
+  return { email: (value || "").trim() };
+}
+
 // Sends the verification email and reports whether it was actually delivered.
 // A failure here must never lose the account, so callers treat it as best-effort.
 async function sendVerificationEmail(to, link) {
-  if (!env.resendApiKey) {
-    console.log("Verification link (no RESEND_API_KEY set, not emailed):");
+  if (!env.brevoApiKey) {
+    console.log("Verification link (no BREVO_API_KEY set, not emailed):");
     console.log(`   ${link}`);
     return { delivered: false, reason: "no-api-key" };
   }
 
+  const sender = parseSender(env.emailFrom);
+
   try {
-    const response = await fetch(RESEND_URL, {
+    const response = await fetch(BREVO_URL, {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${env.resendApiKey}`,
+        "api-key": env.brevoApiKey,
         "Content-Type": "application/json",
+        Accept: "application/json",
       },
       body: JSON.stringify({
-        from: env.emailFrom,
-        to,
+        sender,
+        to: [{ email: to }],
         subject: "Verify your Aether Finance email",
-        html: verificationHtml(link),
+        htmlContent: verificationHtml(link),
       }),
     });
 
     if (!response.ok) {
-      console.error("Resend rejected the verification email:", await response.text());
-      return { delivered: false, reason: "resend-error" };
+      console.error("Brevo rejected the verification email:", await response.text());
+      return { delivered: false, reason: "brevo-error" };
     }
 
     return { delivered: true };
   } catch (error) {
-    console.error("Could not reach Resend:", error.message);
+    console.error("Could not reach Brevo:", error.message);
     return { delivered: false, reason: "network-error" };
   }
 }

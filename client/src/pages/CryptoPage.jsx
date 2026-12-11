@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Plus, Pencil, RefreshCw, Trash2 } from "lucide-react";
 import { getHoldings, createHolding, updateHolding, deleteHolding } from "../api/endpoints";
 import { formatCurrency, formatPercent, splitCurrency } from "../utils/format";
+import { useCurrency } from "../context/CurrencyContext";
 import { useCountUp } from "../utils/useCountUp";
 import { useResource } from "../utils/useResource";
 import { useToast } from "../context/ToastContext";
@@ -14,6 +15,7 @@ import LoadError from "../components/LoadError";
 import IconButton from "../components/IconButton";
 
 export default function CryptoPage() {
+  useCurrency(); // re-render every figure when the display currency changes
   const [editing, setEditing] = useState(null);
   const [busy, setBusy] = useState(false);
   const availableCoins = useAvailableCoins();
