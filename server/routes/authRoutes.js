@@ -14,4 +14,9 @@ router.get("/me", requireAuth, asyncHandler(authController.getCurrentUser));
 router.post("/verify-email", asyncHandler(authController.verifyEmail));
 router.post("/resend-verification", asyncHandler(authController.resendVerification));
 
+// Password reset. Public too: someone who forgot their password is signed out
+// by definition, so neither can require a token.
+router.post("/forgot-password", asyncHandler(authController.forgotPassword));
+router.post("/reset-password", asyncHandler(authController.resetPassword));
+
 module.exports = router;

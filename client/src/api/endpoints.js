@@ -8,6 +8,10 @@ export const verifyEmailToken = (token) =>
   api.post("/auth/verify-email", { token }).then((res) => res.data);
 export const resendVerification = (email) =>
   api.post("/auth/resend-verification", { email }).then((res) => res.data);
+export const forgotPassword = (email) =>
+  api.post("/auth/forgot-password", { email }).then((res) => res.data);
+export const resetPassword = (token, password) =>
+  api.post("/auth/reset-password", { token, password }).then((res) => res.data);
 
 export const getTransactions = (month) =>
   api.get("/transactions", { params: { month } }).then((res) => res.data);

@@ -19,4 +19,5 @@ module.exports = {
   // Where the verification link points. Must be the public site in production.
   clientUrl: process.env.CLIENT_URL || "http://localhost:5173",
   verifyTokenTtlMs: 24 * 60 * 60 * 1000, // links stay valid for 24 hours
+  resetTokenTtlMs: 60 * 60 * 1000, // a reset link lives for one hour
 };

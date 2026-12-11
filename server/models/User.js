@@ -12,6 +12,10 @@ const userSchema = new mongoose.Schema(
     // leaked, the stored values could not be turned back into working links.
     verificationToken: { type: String, default: null },
     verificationTokenExpires: { type: Date, default: null },
+
+    // Same idea for a password reset: only the hash is stored, and it expires.
+    resetToken: { type: String, default: null },
+    resetTokenExpires: { type: Date, default: null },
   },
   { timestamps: true }
 );

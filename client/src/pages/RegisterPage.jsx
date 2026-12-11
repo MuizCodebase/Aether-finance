@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { MailCheck } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import PasswordField from "../components/PasswordField";
 import { AuthLayout } from "./LoginPage";
 
 export default function RegisterPage() {
@@ -138,18 +139,13 @@ export default function RegisterPage() {
           />
         </label>
 
-        <label className="block">
-          <span className="mb-1.5 block text-[13px] text-muted">Password</span>
-          <input
-            className="input"
-            type="password"
-            placeholder="At least 8 characters"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            minLength={8}
-            required
-          />
-        </label>
+        <PasswordField
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          placeholder="At least 8 characters"
+          autoComplete="new-password"
+          minLength={8}
+        />
 
         {error && <p className="text-[13px] text-loss">{error}</p>}
 

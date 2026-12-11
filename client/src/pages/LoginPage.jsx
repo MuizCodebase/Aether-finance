@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import PasswordField from "../components/PasswordField";
 
 // Shared shell for both auth pages: a statement on the left, the form on the
 // right. The statement is prose, not decoration — it says what the product is.
@@ -89,39 +90,42 @@ export default function LoginPage() {
       <h1 className="font-display text-[28px] font-medium leading-tight tracking-display">
         Sign in
       </h1>
-      <p className="mt-1.5 text-[14px] text-muted">Welcome back.</p>
+        <div className="mt-1.5 flex items-baseline justify-between gap-4">
+          <p className="text-[14px] text-muted">Welcome back.</p>
+          <Link
+            to="/forgot-password"
+            className="text-[13px] text-muted underline decoration-rule transition-colors hover:text-ink hover:decoration-ink"
+          >
+            Forgot password?
+          </Link>
+        </div>
 
-      <form onSubmit={handleSubmit} className="mt-8 space-y-4">
-        <label className="block">
-          <span className="mb-1.5 block text-[13px] text-muted">Email</span>
-          <input
-            className="input"
-            type="email"
-            placeholder="you@example.com"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            required
-          />
-        </label>
+        <form onSubmit={handleSubmit} className="mt-8 space-y-4">
+          <label className="block">
+            <span className="mb-1.5 block text-[13px] text-muted">Email</span>
+            <input
+              className="input"
+              type="email"
+              placeholder="you@example.com"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              autoComplete="email"
+              required
+            />
+          </label>
 
-        <label className="block">
-          <span className="mb-1.5 block text-[13px] text-muted">Password</span>
-          <input
-            className="input"
-            type="password"
-            placeholder="••••••••"
+          <PasswordField
             value={password}
             onChange={(event) => setPassword(event.target.value)}
-            required
+            autoComplete="current-password"
           />
-        </label>
 
-        {error && <p className="text-[13px] text-loss">{error}</p>}
+          {error && <p className="text-[13px] text-loss">{error}</p>}
 
-        <button type="submit" className="btn-primary w-full" disabled={busy}>
-          {busy ? "Signing in…" : "Sign in"}
-        </button>
-      </form>
-    </AuthLayout>
+          <button type="submit" className="btn-primary w-full" disabled={busy}>
+            {busy ? "Signing in…" : "Sign in"}
+          </button>
+        </form>
+      </AuthLayout>
   );
 }
